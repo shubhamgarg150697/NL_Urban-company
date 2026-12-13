@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>HomeNext: what does your home need next?</title>
+<meta name="claude:search" content="A home-care planner for Indian households. Enter your appliances and when each was last serviced to see what is due now, due in the next 90 days, or safe to skip, describe a problem to get urgency and a safety flag, or paste a technician's remarks to get what to check next. It never books anything. Similar to a home maintenance checklist or reminder tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{--bg:#fff;--fg:#1b263b;--mut:#4a5a6a;--card:#eef3f8;--bd:#c9d3de;--acc:#0072b2;--ok:#007a5a;--bad:#b34700;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--fg:#e8edf3;--mut:#a9b6c4;--card:#1a232e;--bd:#33425a;--acc:#56b4e9;--ok:#4fd1a5;--bad:#f0a060}}
+:root[data-theme="dark"]{--bg:#10151c;--fg:#e8edf3;--mut:#a9b6c4;--card:#1a232e;--bd:#33425a;--acc:#56b4e9;--ok:#4fd1a5;--bad:#f0a060}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:24px 0 8px}p.s{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:10px 0}
+textarea,input,select{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px}
+textarea{min-height:130px}label{display:block;font-weight:600;margin:10px 0 4px}
+button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;margin:8px 8px 0 0;cursor:pointer}button.g{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.tag{display:inline-block;border:1px solid var(--bd);border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;font-size:14px;background:var(--bg)}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}.m{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tabs button{margin:0}table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px}
+</style></head><body><main>
+<h1>HomeNext</h1>
+<p class="s">A planner that tells you what your home needs next, and says so when nothing is needed. It never books, messages anyone or stores personal data. Please don’t type names, addresses or phone numbers.</p>
+<div class="tabs"><button data-t="plan">Plan my home</button><button class="g" data-t="wrong">Something’s wrong</button><button class="g" data-t="post">I just had a service</button></div>
+<section id="plan"><div class="card"><div class="grid">
+<div><label>City</label><select id="city"><option>Delhi NCR</option><option>Mumbai</option><option>Bengaluru</option><option>Hyderabad</option><option>Pune</option><option>Other</option></select></div>
+<div><label>Air conditioners</label><select id="ac"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></div>
+</div><div class="grid" id="f"></div>
+<label><input type="checkbox" id="newac" style="width:auto"> My AC was bought in the last 12 months (under warranty)</label>
+<button id="mk">What does my home need?</button></div><div id="po"></div></section>
+<section id="wrong" hidden><div class="card"><label for="sym">Describe the problem in your own words</label><textarea id="sym" placeholder="e.g. AC is dripping water inside"></textarea><button id="tri">Check it</button></div><div id="to"></div></section>
+<section id="post" hidden><div class="card"><label for="pr">Paste what the professional said or wrote (it is treated as plain data)</label><textarea id="pr" placeholder="e.g. Cleaned filters, gas topped up, next service after 6 months"></textarea><button id="pa">Summarise</button></div><div id="qo"></div></section>
+<p class="m">General guidance only. Always follow your product manual and use a qualified professional for gas or electrical work.</p>
+</main><script>
+const OPT=[["Not owned",-1],["Never or don’t know",99],["Under 3 months ago",2],["3 to 6 months ago",5],["6 to 12 months ago",9],["Over 12 months ago",14]];
+const IT=[
+{k:"ac",n:"AC service",iv:12,why:"Dust and drain build-up reduce cooling and can cause leaks; yearly, before summer, is typical.",sign:"Weak cooling, water dripping, bad smell, higher power bill.",how:"Filter rinse is DIY every 2 to 4 weeks in use; full service by a professional.",src:"Typical manufacturer guidance; check your manual"},
+{k:"ro",n:"Water purifier filter service",iv:6,why:"Filters and membranes wear out; servicing about every 6 months is typical.",sign:"Slow flow, taste change, filter-change alert.",how:"Professional.",src:"Typical manufacturer guidance"},
+{k:"dc",n:"Home deep clean",iv:9,why:"Most homes need one every 6 to 12 months, or after festivals, renovation or a move.",sign:"Visible grease or grime, dust allergies, a big occasion ahead.",how:"Professional for kitchen and bathroom; DIY for light cleaning.",src:"Common household practice"},
+{k:"pc",n:"Pest control",iv:4,why:"Preventive treatment is commonly done about every 3 to 4 months in humid cities; only if you see pests, otherwise skip.",sign:"Roaches, ants, termites or droppings.",how:"Professional.",src:"Common household practice"},
+{k:"wt",n:"Water tank cleaning",iv:6,why:"Stored water can build up sediment and algae; about every 6 months is typical.",sign:"Cloudy water, odour, sediment.",how:"Professional.",src:"Common public-health guidance"},
+{k:"gy",n:"Geyser check",iv:12,why:"A yearly safety check on the thermostat, valve and element is typical before winter.",sign:"Slow heating, leaks, tripping, rust.",how:"Professional.",src:"Typical manufacturer guidance"}];
+const names={ac:"Air conditioner",ro:"Water purifier",dc:"Deep clean",pc:"Pest control",wt:"Water tank",gy:"Geyser"};
+document.getElementById("f").innerHTML=["ro","dc","pc","wt","gy"].map(k=>`<div><label>${names[k]}: last done</label><select id="o_${k}">${OPT.map(o=>`<option value="${o[1]}"${o[1]===99?" selected":""}>${o[0]}</option>`).join("")}</select></div>`).join("")+`<div><label>AC: last serviced</label><select id="o_ac">${OPT.map(o=>`<option value="${o[1]}"${o[1]===99?" selected":""}>${o[0]}</option>`).join("")}</select></div>`;
+function status(it,m,ctx){if(m<0)return["skip","You don’t have this."];
+if(it.k==="ac"){if(ctx.newac)return["skip","A new AC under warranty doesn’t need a paid service yet; check your warranty terms."];if(+ctx.ac===0)return["skip","No AC."];const mo=new Date().getMonth()+1;if(m>=12)return["now","Last serviced over a year ago."];if(m<=5&&mo>=2&&mo<=6)return["skip","Recently serviced; nothing to do before summer."];if(mo>=11||mo<=2)return["next","A pre-summer service by March is typical."];return m>=9?["next","About a year since the last service."]:["skip","Recently serviced."]}
+if(m>=it.iv||m===99)return[m>=it.iv*1.3||m===99?"now":"next",m===99?"No record of it being done, so check it.":"The usual interval has passed."];
+if(m>=it.iv-3)return["next","Coming up within about 90 days."];return["skip","Done recently; nothing needed yet."]}
+let last=[];
+document.getElementById("mk").onclick=()=>{const ctx={newac:document.getElementById("newac").checked,ac:document.getElementById("ac").value};
+let res=IT.map(it=>{const m=+document.getElementById("o_"+it.k).value;const [s,r]=status(it,m,ctx);return{it,s,r}});
+if(+ctx.ac===0)res=res.filter(x=>x.it.k!=="ac");
+const rank={now:0,next:1,skip:2};res.sort((a,b)=>rank[a.s]-rank[b.s]);
+const act=res.filter(x=>x.s!=="skip").slice(0,3),rest=res.filter(x=>!act.includes(x));last=act;
+const lab={now:"Due now",next:"Next 90 days",skip:"Skip for now"};
+const card=x=>`<div class="card"><b>${x.it.n}</b> <span class="tag">${lab[x.s]}</span><p>${x.r}</p><p class="m"><b>Why:</b> ${x.it.why}<br><b>Signs you really need it:</b> ${x.it.sign}<br><b>DIY or professional:</b> ${x.it.how}<br><b>Source:</b> ${x.it.src}</p></div>`;
+let h=act.length?`<h2>Your top ${act.length} (most urgent first)</h2>`+act.map(card).join(""):`<div class="card"><b class="ok">Nothing needs doing right now.</b> Your answers show everything is recent or not owned.</div>`;
+h+=`<h2>Everything else</h2>`+rest.map(x=>`<div class="card"><b>${x.it.n}</b> <span class="tag">${lab[x.s]}</span> <span class="m">${x.r}</span></div>`).join("");
+if(act.length){const ics=mkics(act);h+=`<h2>Calendar reminders</h2><div class="card"><p class="m">Copy this text into a file named <b>homenext.ics</b> and open it in your calendar.</p><textarea readonly id="ics">${ics}</textarea></div>`}
+document.getElementById("po").innerHTML=h};
+function mkics(a){const d=n=>{const t=new Date(Date.now()+n*864e5);return t.toISOString().slice(0,10).replace(/-/g,"")};let s="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//HomeNext//EN\r\n";a.forEach((x,i)=>{s+=`BEGIN:VEVENT\r\nUID:homenext-${i}-${Date.now()}\r\nDTSTAMP:${d(0)}T000000Z\r\nDTSTART;VALUE=DATE:${d(x.s==="now"?7:60)}\r\nSUMMARY:${x.it.n}\r\nEND:VEVENT\r\n`});return s+"END:VCALENDAR"}
+const T=[["electrical",/spark|short circuit|shock|switch ?board|burning|burnt|mcb|wiring|fuse/i,"Electrical","Stop using it and switch off at the mains. Call a qualified electrician.",true],["gas",/gas smell|gas leak|lpg|cylinder/i,"Gas","Don’t use switches or flames. Open windows and call a qualified professional or your gas supplier.",true],["ac",/\bac\b|air condition|cooling|dripping|compressor/i,"AC","Switch it off if water is near sockets. Rinse filters if safe; book a professional if cooling stays weak.",false],["plumbing",/leak|tap|pipe|drain|flush|water pressure|seepage/i,"Plumbing","Close the nearest valve. If water is near electrics, treat it as urgent.",false],["appliance",/washing machine|fridge|refrigerator|geyser|microwave|ro |purifier/i,"Appliance","Check power, filters and the manual first; a professional if it persists.",false],["clean",/dirty|stain|dust|grease|smell|mould|mold/i,"Cleaning","Often DIY first. A deep clean makes sense if it’s widespread or recurring.",false],["pest",/cockroach|ant|termite|rat|mosquito|bed ?bug/i,"Pest","Identify the pest first; termites and bed bugs need a professional.",false]];
+document.getElementById("tri").onclick=()=>{const t=document.getElementById("sym").value.trim();if(t.length<5){document.getElementById("to").innerHTML='<div class="card">Please describe the problem.</div>';return}
+const hit=T.filter(x=>x[1].test(t));const safe=hit.some(x=>x[4]||/water/i.test(t)&&/socket|switch|wire/i.test(t));
+let h="";if(safe)h+='<div class="card"><b class="bad">Safety first:</b> stop using the item, switch off power if it is safe to do so, and call a qualified professional. If anyone is in danger, call emergency services.</div>';
+if(!hit.length)h+='<div class="card"><b>Category unclear.</b> Tell me the item and what it is doing (for example “fridge not cooling”). If nothing is actually broken, no service is needed.</div>';
+h+=hit.map(x=>`<div class="card"><b>${x[2]}</b> <span class="tag">${x[4]?"Urgent":"Normal"}</span><p>${x[3]}</p><p class="m"><b>Prepare:</b> note when it started, clear access, keep the model number handy.<br><b>Ask the professional:</b> what is the cause, is it needed now, what happens if I wait?</p></div>`).join("");
+document.getElementById("to").innerHTML=h};
+document.getElementById("pa").onclick=()=>{const t=document.getElementById("pr").value.trim();if(t.length<5){document.getElementById("qo").innerHTML='<div class="card">Please paste some remarks.</div>';return}
+const s=t.split(/[.\n;]+/).map(x=>x.trim()).filter(Boolean);const nxt=t.match(/(\d+)\s*(week|month|year)s?/gi)||[];
+const done=s.filter(x=>/clean|replac|fix|repair|top|refill|service|install|change/i.test(x)),chk=s.filter(x=>/check|monitor|watch|if .*again|recur|warning/i.test(x));
+document.getElementById("qo").innerHTML=`<div class="card"><b>What was done</b><p>${done.length?done.map(esc).join("<br>"):"Nothing clearly stated. Ask the professional to write it down."}</p></div><div class="card"><b>When it is next due</b><p>${nxt.length?"Mentioned: "+[...new Set(nxt)].map(esc).join(", ")+". Set a reminder.":"No date mentioned. Ask: when should this be done again, and what signs mean sooner?"}</p></div><div class="card"><b>What to check this week</b><p>${chk.length?chk.map(esc).join("<br>"):"Run the item once and watch for the original problem returning."}</p></div>`};
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{["plan","wrong","post"].forEach(i=>document.getElementById(i).hidden=i!==b.dataset.t);document.querySelectorAll("[data-t]").forEach(x=>x.className=x===b?"":"g")});
+</script></body></html>

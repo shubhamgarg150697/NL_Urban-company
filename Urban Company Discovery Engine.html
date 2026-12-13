@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Urban Company Discovery Engine</title>
+<meta name="claude:search" content="A tool that tags public posts about home-service booking in India with journey stage, rebooking behaviour, alternatives used and hypotheses, checks each evidence quote against the source text, and computes theme prevalence with Wilson 95% confidence intervals. Also called a review analyser or feedback tagger.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{--bg:#fff;--fg:#1b263b;--mut:#4a5a6a;--card:#eef3f8;--bd:#c9d3de;--acc:#0072b2;--ok:#007a5a;--bad:#b34700;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--fg:#e8edf3;--mut:#a9b6c4;--card:#1a232e;--bd:#33425a;--acc:#56b4e9;--ok:#4fd1a5;--bad:#f0a060}}
+:root[data-theme="dark"]{--bg:#10151c;--fg:#e8edf3;--mut:#a9b6c4;--card:#1a232e;--bd:#33425a;--acc:#56b4e9;--ok:#4fd1a5;--bad:#f0a060}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:24px 0 8px}p.s{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:10px 0}
+textarea,input,select{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px}
+textarea{min-height:130px}label{display:block;font-weight:600;margin:10px 0 4px}
+button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;margin:8px 8px 0 0;cursor:pointer}button.g{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.tag{display:inline-block;border:1px solid var(--bd);border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;font-size:14px;background:var(--bg)}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}.m{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tabs button{margin:0}table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px}
+</style></head><body><main>
+<h1>Discovery Engine: why customers don’t rebook</h1>
+<p class="s">Paste public posts or reviews (one per line). The engine tags each one, attaches a verbatim quote, and flags whether the quote is found in the source. No usernames or personal data are stored.</p>
+<div class="card"><label for="in">Posts (one per line)</label><textarea id="in" placeholder="Paste public reviews, Reddit comments, YouTube comments…"></textarea>
+<button id="go">Analyse</button><button class="g" data-ex="0">Example 1</button><button class="g" data-ex="1">Example 2</button><button class="g" data-ex="2">Example 3</button><button class="g" id="all">Load all 3</button></div>
+<div id="sum"></div><div id="out"></div>
+<h2>Method and limits</h2>
+<div class="card m">This is a transparent keyword-and-rule baseline, not a language model, so results are repeatable and auditable. Each tag comes from a visible pattern; the evidence quote is a sentence copied from the post and re-checked as an exact substring (green “verified”). Hinglish, sarcasm and negation can be misread, so a human golden set should be used to measure agreement. Prevalence uses Wilson 95% confidence intervals. Public posts over-represent complaints and omit customers who never came back, so treat every figure as a hypothesis with N, not a population rate. “Service failure” is tagged so that the “nothing went wrong” group can be analysed separately.</div>
+</main><script>
+const EX=["Got my AC serviced last May and it was great. Honestly I forgot it was due again until it stopped working in the heat. Then I just called a local guy my neighbour recommended.","I only use Urban Company for deep cleaning. Didn’t know they also do plumbers. Our society WhatsApp group had someone for the leak.","Technician came, finished and left. I don’t remember what he said about the gas. Not sure if it needed a refill or just a clean, so I never booked again."];
+const H={H1:["Next-need blindness",/forgot|was due|due again|reminder|only think|when it (breaks|stops)|stopped working/i],H2:["Category silo",/didn.t know (they|that|uc|urban)|only (use|used|for)|just for deep|not aware/i],H3:["Post-service dead air",/don.t remember|what (he|she|the (pro|technician|professional)) said|after (the )?(service|job)|no follow|came, finished/i],H4:["Diagnosis gap",/not sure (if|whether)|didn.t know (if|whether)|was it necessary|unnecessary|upsell|needed a/i],H5:["Trusted-person substitution",/neighbou?r|society|whatsapp|my (family|friend|brother|father)|local (guy|plumber|electrician|technician|vendor|mechanic)/i],H6:["Reactive by default",/break|broke|stopped working|leak|emergency|urgent/i],H7:["Readiness friction",/postpone|put(ting)? off|prepare|someone (has|have) to be home|hassle/i]};
+const ALT=[["local pro",/local (guy|plumber|electrician|technician|vendor|mechanic)/i],["neighbour",/neighbou?r/i],["family",/(family|brother|father|mother|friend)/i],["society WhatsApp",/society|whatsapp/i],["DIY",/myself|diy|youtube/i],["other platform",/(urbanclap|housejoy|other app|another app)/i]];
+const REB=[["did not rebook",/never (booked|used)|didn.t (book|use) again|only once|haven.t (used|booked)/i],["switched to local",/(called|use|using|went with) (a |some )?(local|neighbou?r)/i],["rebooked",/(booked|used) (it )?again|rebooked|regularly|every (month|time)/i]];
+const FAIL=/late|no.?show|rude|damage|poor|bad service|worst|overcharg|refund|scam|cancel/i;
+const STAGE=[["switch_away",/never booked|switched|instead|local guy/i],["post_service",/after|came, finished|left|done/i],["need_recognition",/due|forgot|stopped working|need/i],["booking",/book|slot|app/i]];
+function wilson(k,n){if(!n)return[0,0];const z=1.96,p=k/n,d=1+z*z/n,c=p+z*z/(2*n),a=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));return[(c-a)/d,(c+a)/d]}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function tag(t){const hy=Object.entries(H).filter(([k,v])=>v[1].test(t)).map(([k])=>k);const sents=t.match(/[^.!?]+[.!?]*/g)||[t];let q=sents.find(s=>Object.values(H).some(v=>v[1].test(s)))||sents[0];q=q.trim();q=q.split(/\s+/).slice(0,25).join(" ");
+return{hy,alt:ALT.filter(a=>a[1].test(t)).map(a=>a[0]),reb:(REB.find(r=>r[1].test(t))||["unknown"])[0],fail:FAIL.test(t)?"present":"absent",stage:(STAGE.find(s=>s[1].test(t))||["other"])[0],q,ver:t.includes(q)}}
+function run(){const items=document.getElementById("in").value.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>15).slice(0,500);const out=document.getElementById("out"),sum=document.getElementById("sum");
+if(!items.length){out.innerHTML='<div class="card">Paste at least one post of 15+ characters.</div>';sum.innerHTML="";return}
+const res=items.map(t=>({t,...tag(t)}));
+out.innerHTML=res.map((r,i)=>`<div class="card"><div class="m">Item ${i+1}</div><p>${esc(r.t)}</p><div><span class="tag">stage: ${r.stage}</span><span class="tag">rebooking: ${r.reb}</span><span class="tag">service failure: ${r.fail}</span>${r.alt.map(a=>`<span class="tag">alt: ${a}</span>`).join("")}${r.hy.map(h=>`<span class="tag">${h}: ${H[h][0]}</span>`).join("")||'<span class="tag">no hypothesis matched</span>'}</div><p class="m">Evidence: “${esc(r.q)}” ${r.ver?'<span class="ok">✓ quote verified</span>':'<span class="bad">✗ quote not found</span>'}</p></div>`).join("");
+const n=res.length;sum.innerHTML=`<h2>Theme prevalence (N = ${n})</h2><div class="card"><table><tr><th>Theme</th><th>Items</th><th>Share</th><th>95% CI</th></tr>${Object.entries(H).map(([k,v])=>{const c=res.filter(r=>r.hy.includes(k)).length,[lo,hi]=wilson(c,n);return`<tr><td>${k} ${v[0]}</td><td>${c}</td><td>${(100*c/n).toFixed(0)}%</td><td>${(100*lo).toFixed(0)}–${(100*hi).toFixed(0)}%</td></tr>`}).join("")}</table><p class="m">Of ${n} items, ${res.filter(r=>r.fail==="absent").length} show no service failure. With a small N the intervals are wide; read them as hypotheses.</p></div>`}
+document.getElementById("go").onclick=run;
+document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{document.getElementById("in").value=EX[b.dataset.ex];run()});
+document.getElementById("all").onclick=()=>{document.getElementById("in").value=EX.join("\n");run()};
+</script></body></html>
